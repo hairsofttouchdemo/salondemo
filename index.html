@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aurelia Salon — Hair, Colour &amp; Care</title>
+<meta name="description" content="Book hair, colour and care appointments at Aurelia Salon. Choose your service, stylist and time in under a minute." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%231d1a17'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='17' fill='%23f6ede1' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top">
+    <span class="brand-mark">A</span>
+    <span class="brand-text">
+      <strong>Aurelia</strong>
+      <small>Salon &amp; Studio</small>
+    </span>
+  </a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="#services">Services</a>
+    <a href="#stylists">Stylists</a>
+    <a href="#about">About</a>
+    <a href="#visit">Visit</a>
+  </nav>
+  <a href="#booking" class="btn btn-dark btn-small">Book now</a>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Hair · Colour · Care</p>
+      <h1>Good hair days,<br /><em>booked in advance.</em></h1>
+      <p class="lede">
+        A calm studio in the old town. Skilled hands, gentle products, and a chair
+        that is yours for the hour. Choose your service and time — we do the rest.
+      </p>
+      <div class="hero-actions">
+        <a href="#booking" class="btn btn-dark">Book an appointment</a>
+        <a href="#services" class="btn btn-ghost">See services &amp; prices</a>
+      </div>
+      <ul class="hero-facts">
+        <li><strong>4.9</strong><span>Rating from 320 guests</span></li>
+        <li><strong>12 yrs</strong><span>In the neighbourhood</span></li>
+        <li><strong>Mon</strong><span>Closed — we rest</span></li>
+      </ul>
+    </div>
+    <div class="hero-photo">
+      <img src="assets/hero.jpg" alt="The Aurelia salon: warm daylight, brass mirrors and cream styling chairs" />
+      <div class="hero-badge">
+        <span class="dot"></span>
+        <span>Next free chair: <strong id="nextSlot" data-next-slot>today, 14:00</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="section" id="services">
+    <div class="section-head">
+      <p class="eyebrow">The menu</p>
+      <h2>Services &amp; prices</h2>
+      <p class="section-sub">Every appointment starts with a short talk and a cup of tea. Prices are final — no surprises at the desk.</p>
+    </div>
+    <div class="service-grid" id="serviceGrid"></div>
+    <p class="note">Long or thick hair may add 15–30 minutes. We will tell you when you book.</p>
+  </section>
+
+  <!-- STYLISTS -->
+  <section class="section section-alt" id="stylists">
+    <div class="section-head">
+      <p class="eyebrow">The team</p>
+      <h2>Who will look after you</h2>
+      <p class="section-sub">Pick a stylist when you book, or let us match you with the first free chair.</p>
+    </div>
+    <div class="stylist-grid" id="stylistGrid"></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section about" id="about">
+    <div class="about-photo">
+      <img src="assets/about.jpg" alt="A stylist brushing long brown hair in soft daylight" />
+    </div>
+    <div class="about-copy">
+      <p class="eyebrow">Our approach</p>
+      <h2>Quiet skill,<br />honest advice</h2>
+      <p>
+        Aurelia opened in 2014 with two chairs and one idea: a salon should feel
+        like a pause, not a performance. We keep the room small, the music low and
+        the products kind to your scalp.
+      </p>
+      <p>
+        Our stylists train every season. If a cut or colour will not suit your hair,
+        we say so before we start.
+      </p>
+      <ul class="ticks">
+        <li>Vegan, ammonia-free colour lines</li>
+        <li>Free 15-minute consultation before colour</li>
+        <li>First-visit hair health check included</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- BOOKING -->
+  <section class="section booking" id="booking">
+    <div class="section-head">
+      <p class="eyebrow">Reserve your chair</p>
+      <h2>Book an appointment</h2>
+      <p class="section-sub">Takes about a minute. You get a confirmation on this page and a reminder the day before.</p>
+    </div>
+
+    <div class="booking-wrap">
+      <form class="booking-form" id="bookingForm" novalidate>
+        <div class="steps">
+          <span class="step is-active" data-step="1"><b>1</b> Service</span>
+          <span class="step" data-step="2"><b>2</b> Time</span>
+          <span class="step" data-step="3"><b>3</b> Details</span>
+        </div>
+
+        <fieldset class="field-group">
+          <legend>What would you like?</legend>
+          <label class="field">
+            <span>Service</span>
+            <select id="service" name="service" required>
+              <option value="">Choose a service…</option>
+            </select>
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>Stylist</span>
+              <select id="stylist" name="stylist" required>
+                <option value="any">No preference — first free chair</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Date</span>
+              <input type="date" id="date" name="date" required />
+            </label>
+          </div>
+          <div class="field">
+            <span>Time</span>
+            <div class="slots" id="slots" role="group" aria-label="Available times"></div>
+            <p class="hint" id="slotsHint">Choose a date to see free times.</p>
+          </div>
+        </fieldset>
+
+        <fieldset class="field-group">
+          <legend>Your details</legend>
+          <div class="field-row">
+            <label class="field">
+              <span>Full name</span>
+              <input type="text" id="name" name="name" placeholder="Ada Lovelace" autocomplete="name" required />
+            </label>
+            <label class="field">
+              <span>Phone</span>
+              <input type="tel" id="phone" name="phone" placeholder="+44 7700 900123" autocomplete="tel" required />
+            </label>
+          </div>
+          <label class="field">
+            <span>Email</span>
+            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required />
+          </label>
+          <label class="field">
+            <span>Notes <i>(optional)</i></span>
+            <textarea id="notes" name="notes" rows="3" placeholder="Allergies, ideas, a photo you want to show us…"></textarea>
+          </label>
+        </fieldset>
+
+        <p class="form-error" id="formError" role="alert" hidden></p>
+
+        <button type="submit" class="btn btn-dark btn-wide">Confirm booking</button>
+        <p class="fine">Free to cancel up to 24 hours before. Late cancellations take a £20 fee.</p>
+      </form>
+
+      <aside class="summary" aria-live="polite">
+        <div class="summary-inner" id="summary">
+          <h3>Your booking</h3>
+          <p class="muted">Nothing chosen yet.</p>
+          <ul class="summary-list">
+            <li><span>Service</span><strong id="sumService">—</strong></li>
+            <li><span>Stylist</span><strong id="sumStylist">—</strong></li>
+            <li><span>When</span><strong id="sumWhen">—</strong></li>
+            <li><span>Length</span><strong id="sumLength">—</strong></li>
+            <li class="sum-total"><span>Total</span><strong id="sumPrice">—</strong></li>
+          </ul>
+          <div class="summary-foot">
+            <p class="small">Aurelia Salon · 14 Mercer Lane<br />Tue–Sun, 09:00–18:00 · Closed Mondays</p>
+            <a href="tel:+442070001234" class="small">+44 20 7000 1234</a>
+          </div>
+        </div>
+
+        <div class="confirmation" id="confirmation" hidden>
+          <div class="conf-check" aria-hidden="true">✓</div>
+          <h3>You are booked</h3>
+          <p id="confText"></p>
+          <dl class="conf-details">
+            <div><dt>Reference</dt><dd id="confRef"></dd></div>
+            <div><dt>Name</dt><dd id="confName"></dd></div>
+            <div><dt>When</dt><dd id="confWhen"></dd></div>
+            <div><dt>Service</dt><dd id="confService"></dd></div>
+          </dl>
+          <button type="button" class="btn btn-ghost btn-wide" id="anotherBtn">Book another</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="my-bookings" id="myBookings" hidden>
+      <h3>Your bookings on this device</h3>
+      <ul id="myBookingsList"></ul>
+    </div>
+  </section>
+
+  <!-- VISIT -->
+  <section class="section visit" id="visit">
+    <div>
+      <p class="eyebrow">Find us</p>
+      <h2>Visit the studio</h2>
+      <p>14 Mercer Lane, London E2 7RG<br />Behind the flower market, second door on the left.</p>
+      <p class="small muted">Tue–Fri 09:00–18:00 · Sat 09:00–17:00 · Sun 10:00–16:00 · Mon closed</p>
+    </div>
+    <div class="visit-card">
+      <h3>Good to know</h3>
+      <ul class="ticks small">
+        <li>Two minutes from Hoxton station</li>
+        <li>Step-free entrance and a quiet corner chair</li>
+        <li>Card and contactless only</li>
+      </ul>
+      <a href="#booking" class="btn btn-dark">Book a visit</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p><strong>Aurelia Salon</strong> · 14 Mercer Lane, London · +44 20 7000 1234</p>
+  <p class="small">© <span id="year"></span> Aurelia Salon. Made with care.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
