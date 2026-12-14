@@ -292,7 +292,6 @@ function makeReference() {
   for (let i = 0; i < 4; i++) ref += Math.floor(Math.random() * 10);
   return ref + letters[Math.floor(Math.random() * letters.length)];
 }
-
 el.form.addEventListener("submit", async (e) => {
   e.preventDefault();
   clearError();
