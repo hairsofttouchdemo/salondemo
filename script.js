@@ -57,7 +57,7 @@ function parseYmd(value) {
 }
 
 function money(n) {
-  return "£" + n;
+  return "Rs" + n;
 }
 
 function serviceById(id) {
