@@ -1,825 +1,1213 @@
-```javascript
-/* ==========================================
-   AURELIA SALON - BOOKING SYSTEM
-   EmailJS Integration
-========================================== */
+// ============================================
+// HAIR SOFT-TOUCH SALON BOOKING SYSTEM
+// ============================================
 
-// EMAILJS SETTINGS
+
+// 01. CONFIGURATION
+
 const EMAIL_SERVICE_ID = "service_ajih5pf";
 const EMAIL_TEMPLATE_ID = "template_gnwnpv9";
 
-// SERVICES
-const SERVICES = [
-  { id: "cut", name: "Cut & finish", price: 800, mins: 60, blurb: "A full consultation, wash, precision cut and a finish styled for your hair.", meta: "60 min · with any stylist" },
-  { id: "colour", name: "Full colour", price: 5000, mins: 150, blurb: "Ammonia-free colour from root to tip, gloss and blow-dry included.", meta: "2.5 hrs · senior stylist" },
-  { id: "balayage", name: "Balayage", price: 1900, mins: 180, blurb: "Hand-painted lightening for a soft, sun-grown blend. Toner included.", meta: "3 hrs · colour specialist" },
-  { id: "gloss", name: "Gloss & shine", price: 10000, mins: 45, blurb: "A quick tone refresh and shine treatment between colour visits.", meta: "45 min · with any stylist" },
-  { id: "treatment", name: "Repair treatment", price: 12000, mins: 30, blurb: "A deep mask and scalp massage for dry or stressed hair.", meta: "30 min · with any stylist" },
-  { id: "blowdry", name: "Blow-dry & style", price: 7000, mins: 45, blurb: "Wash, blow-dry and a finish for an event or a good week.", meta: "45 min · with any stylist" }
-];
-
-// STYLISTS
-const STYLISTS = [
-  { id: "mara", name: "Mara Ellis", role: "Founder · Cuts", initials: "ME", bio: "Curly hair specialist. Mara cuts dry so she can see how your hair falls.", tag: "Curls, short cuts, low-maintenance shapes" },
-  { id: "june", name: "June Okafor", role: "Colour director", initials: "JO", bio: "Fifteen years with colour. June builds light, wearable blondes and warm brunettes.", tag: "Balayage, colour correction, gloss" },
-  { id: "theo", name: "Theo Lindqvist", role: "Senior stylist", initials: "TL", bio: "Precise bobs and soft layers. Theo is the one to see for a big change.", tag: "Bobs, layers, styling lessons" },
-  { id: "ines", name: "Inés Duarte", role: "Stylist · Treatments", initials: "ID", bio: "Scalp health first. Inés pairs every treatment with a plan for home.", tag: "Scalp care, fine hair, blow-dries" }
-];
-
-// SETTINGS
-const OPEN_HOUR = 9;
-const CLOSE_HOUR = 18;
-const CLOSED_WEEKDAY = 1;
 const STORAGE_KEY = "aurelia.bookings.v1";
 
-// SELECTORS
+const OPEN_HOUR = 9;
+const CLOSE_HOUR = 18;
+const SATURDAY_OPEN = 10;
+const SATURDAY_CLOSE = 17;
+
+
+// 02. SERVICES
+
+const services = [
+    {
+        id: "cut",
+        name: "Cut & Finish",
+        price: 800,
+        duration: 60,
+        description: "A personalised haircut and professional finish."
+    },
+    {
+        id: "colour",
+        name: "Full Colour",
+        price: 5000,
+        duration: 150,
+        description: "Beautiful, professional all-over colour."
+    },
+    {
+        id: "balayage",
+        name: "Balayage",
+        price: 1900,
+        duration: 180,
+        description: "Natural-looking colour with soft dimension."
+    },
+    {
+        id: "gloss",
+        name: "Gloss & Shine",
+        price: 10000,
+        duration: 45,
+        description: "Refresh your hair with a beautiful shine."
+    },
+    {
+        id: "repair",
+        name: "Repair Treatment",
+        price: 12000,
+        duration: 30,
+        description: "A nourishing treatment for your hair."
+    },
+    {
+        id: "blowdry",
+        name: "Blow-dry & Style",
+        price: 7000,
+        duration: 45,
+        description: "Professional styling for your special day."
+    }
+];
+
+
+// 03. STYLISTS
+
+const stylists = [
+    {
+        id: "mara",
+        name: "Mara Ellis",
+        role: "Senior Stylist"
+    },
+    {
+        id: "june",
+        name: "June Okafor",
+        role: "Colour Specialist"
+    },
+    {
+        id: "theo",
+        name: "Theo Lindqvist",
+        role: "Hair Stylist"
+    },
+    {
+        id: "ines",
+        name: "Inés Duarte",
+        role: "Creative Stylist"
+    }
+];
+
+
+// 04. HTML ELEMENTS
+
 const $ = (selector) => document.querySelector(selector);
 
-const el = {
-  serviceGrid: $("#serviceGrid"),
-  stylistGrid: $("#stylistGrid"),
-  service: $("#service"),
-  stylist: $("#stylist"),
-  date: $("#date"),
-  slots: $("#slots"),
-  slotsHint: $("#slotsHint"),
-  name: $("#name"),
-  phone: $("#phone"),
-  email: $("#email"),
-  notes: $("#notes"),
-  form: $("#bookingForm"),
-  formError: $("#formError"),
-  summary: $("#summary"),
-  confirmation: $("#confirmation"),
-  myBookings: $("#myBookings"),
-  myBookingsList: $("#myBookingsList"),
-  nextSlot: document.querySelector("[data-next-slot]")
-};
+const serviceGrid = $("#serviceGrid");
+const stylistGrid = $("#stylistGrid");
 
-// STATE
-let state = {
-  serviceId: "",
-  stylistId: "any",
-  date: "",
-  slot: null
-};
+const serviceSelect = $("#service");
+const stylistSelect = $("#stylist");
+const dateInput = $("#date");
 
-// HELPERS
-const pad = (n) => String(n).padStart(2, "0");
+const slotsContainer = $("#slots");
+const slotsHint = $("#slotsHint");
 
-const ymd = (date) =>
-  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+const bookingForm = $("#bookingForm");
+const formError = $("#formError");
 
-function parseYmd(value) {
-  const [year, month, day] = value.split("-").map(Number);
-  return new Date(year, month - 1, day);
+const confirmation = $("#confirmation");
+const summary = $("#summary");
+
+const myBookings = $("#myBookings");
+const myBookingsList = $("#myBookingsList");
+
+
+// 05. HELPERS
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+
 }
 
-function money(amount) {
-  return "Rs " + Number(amount).toLocaleString("en-US");
+
+function money(value) {
+
+    return "Rs. " + Number(value).toLocaleString("en-US");
+
 }
 
-function serviceById(id) {
-  return SERVICES.find((service) => service.id === id);
+
+function getService(id) {
+
+    return services.find(service => service.id === id);
+
 }
 
-function stylistName(id) {
-  if (id === "any") return "First free chair";
 
-  const stylist = STYLISTS.find((item) => item.id === id);
+function getStylist(id) {
 
-  return stylist ? stylist.name : "First free chair";
+    return stylists.find(stylist => stylist.id === id);
+
 }
 
-function formatDate(value) {
-  const date = parseYmd(value);
 
-  return date.toLocaleDateString("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "long"
-  });
-}
+function formatDate(dateString) {
 
-function hoursLabel(minutes) {
-  if (minutes < 60) return minutes + " min";
+    if (!dateString) return "—";
 
-  const hours = Math.floor(minutes / 60);
-  const remaining = minutes % 60;
+    const date = new Date(dateString + "T00:00:00");
 
-  return (
-    hours +
-    (hours === 1 ? " hr" : " hrs") +
-    (remaining ? " " + remaining + " min" : "")
-  );
-}
-
-// LOCAL STORAGE
-function loadBookings() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch (error) {
-    console.error("Booking storage error:", error);
-    return [];
-  }
-}
-
-function saveBookings(bookings) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
-  } catch (error) {
-    console.error("Unable to save bookings:", error);
-  }
-}
-
-// SLOT SYSTEM
-function seededTaken(dateStr, slot) {
-  let hash = 0;
-  const key = dateStr + "|" + slot;
-
-  for (let i = 0; i < key.length; i++) {
-    hash = (hash * 31 + key.charCodeAt(i)) | 0;
-  }
-
-  return Math.abs(hash) % 100 < 28;
-}
-
-function slotList() {
-  const slots = [];
-
-  for (let hour = OPEN_HOUR; hour < CLOSE_HOUR; hour++) {
-    slots.push(`${pad(hour)}:00`);
-  }
-
-  return slots;
-}
-
-function bookedSlots(dateStr, stylistId) {
-  return loadBookings()
-    .filter((booking) =>
-      booking.date === dateStr &&
-      (
-        stylistId === "any" ||
-        booking.stylist === stylistId ||
-        booking.stylist === "any"
-      )
-    )
-    .map((booking) => booking.slot);
-}
-
-function availableSlots(dateStr, stylistId) {
-  const booked = bookedSlots(dateStr, stylistId);
-
-  return slotList().map((slot) => ({
-    slot,
-    taken: booked.includes(slot) || seededTaken(dateStr, slot)
-  }));
-}
-
-function findNextSlot() {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  for (let i = 0; i < 14; i++) {
-    const date = new Date(today);
-    date.setDate(date.getDate() + i);
-
-    if (date.getDay() === CLOSED_WEEKDAY) continue;
-
-    const key = ymd(date);
-
-    const free = availableSlots(key, "any")
-      .filter((slot) => !slot.taken)
-      .find((slot) =>
-        i > 0 || parseInt(slot.slot, 10) > new Date().getHours()
-      );
-
-    if (free) {
-      const label =
-        i === 0 ? "today" :
-        i === 1 ? "tomorrow" :
-        date.toLocaleDateString("en-GB", { weekday: "long" });
-
-      return `${label}, ${free.slot}`;
-    }
-  }
-
-  return "call us";
-}
-
-// RENDER SERVICES
-function renderServices() {
-  if (!el.serviceGrid || !el.service) return;
-
-  el.serviceGrid.innerHTML = SERVICES.map((service) => `
-    <article class="service-card" data-service-card="${service.id}">
-      <header>
-        <h3>${service.name}</h3>
-        <span class="price">${money(service.price)}</span>
-      </header>
-      <p>${service.blurb}</p>
-      <span class="meta">${service.meta}</span>
-      <button type="button" class="pick" data-pick="${service.id}">
-        Book this →
-      </button>
-    </article>
-  `).join("");
-
-  el.service.innerHTML =
-    `<option value="">Choose a service…</option>` +
-    SERVICES.map((service) => `
-      <option value="${service.id}">
-        ${service.name} — ${money(service.price)} · ${hoursLabel(service.mins)}
-      </option>
-    `).join("");
-}
-
-// RENDER STYLISTS
-function renderStylists() {
-  if (!el.stylistGrid || !el.stylist) return;
-
-  el.stylistGrid.innerHTML = STYLISTS.map((stylist) => `
-    <article class="stylist">
-      <div class="avatar">${stylist.initials}</div>
-      <p class="role">${stylist.role}</p>
-      <h3>${stylist.name}</h3>
-      <p>${stylist.bio}</p>
-      <span class="tag">${stylist.tag}</span>
-    </article>
-  `).join("");
-
-  el.stylist.innerHTML =
-    `<option value="any">No preference — first free chair</option>` +
-    STYLISTS.map((stylist) => `
-      <option value="${stylist.id}">
-        ${stylist.name} · ${stylist.role.split("·").pop().trim()}
-      </option>
-    `).join("");
-}
-
-// SUMMARY
-function updateSummary() {
-  const service = serviceById(state.serviceId);
-
-  $("#sumService").textContent =
-    service ? `${service.name} · ${money(service.price)}` : "—";
-
-  $("#sumStylist").textContent =
-    state.stylistId === "any" && !service
-      ? "—"
-      : stylistName(state.stylistId);
-
-  $("#sumWhen").textContent =
-    state.date
-      ? `${formatDate(state.date)}${state.slot ? ", " + state.slot : ""}`
-      : "—";
-
-  $("#sumLength").textContent =
-    service ? hoursLabel(service.mins) : "—";
-
-  $("#sumPrice").textContent =
-    service ? money(service.price) : "—";
-
-  const filled =
-    (state.serviceId ? 1 : 0) +
-    (state.date && state.slot ? 1 : 0);
-
-  const emptyNote = document.querySelector("#summary > .muted");
-
-  if (emptyNote) {
-    emptyNote.hidden = filled > 0;
-  }
-
-  document.querySelectorAll(".step").forEach((step) => {
-    const number = Number(step.dataset.step);
-
-    step.classList.toggle(
-      "is-active",
-      number === Math.min(filled + 1, 3)
-    );
-
-    step.classList.toggle("is-done", number <= filled);
-  });
-}
-
-// RENDER SLOTS
-function renderSlots() {
-  if (!el.date || !el.slots || !el.slotsHint) return;
-
-  if (!state.date) {
-    el.slots.innerHTML = "";
-    el.slotsHint.textContent = "Choose a date to see free times.";
-    el.slotsHint.classList.remove("is-error");
-    return;
-  }
-
-  const day = parseYmd(state.date);
-
-  if (day.getDay() === CLOSED_WEEKDAY) {
-    el.slots.innerHTML = "";
-    el.slotsHint.textContent =
-      "We are closed on Mondays. Please pick another day.";
-
-    el.slotsHint.classList.add("is-error");
-    state.slot = null;
-
-    updateSummary();
-    return;
-  }
-
-  el.slotsHint.classList.remove("is-error");
-
-  const slots = availableSlots(state.date, state.stylistId);
-
-  el.slots.innerHTML = slots.map((item) => `
-    <button
-      type="button"
-      class="slot${state.slot === item.slot ? " is-selected" : ""}"
-      data-slot="${item.slot}"
-      ${item.taken ? "disabled aria-disabled=\"true\"" : ""}
-    >
-      ${item.slot}
-    </button>
-  `).join("");
-
-  el.slotsHint.textContent =
-    "Grey times are taken. All times are 24-hour.";
-
-  updateSummary();
-}
-
-// ERROR HANDLING
-function showError(message, field) {
-  el.formError.textContent = message;
-  el.formError.hidden = false;
-
-  if (field) {
-    field.classList.add("is-invalid");
-    field.focus({ preventScroll: false });
-
-    field.scrollIntoView({
-      behavior: "smooth",
-      block: "center"
+    return date.toLocaleDateString("en-GB", {
+        weekday: "short",
+        year: "numeric",
+        month: "short",
+        day: "numeric"
     });
-  }
+
 }
 
-function clearError() {
-  el.formError.hidden = true;
-  el.formError.textContent = "";
 
-  [
-    el.service,
-    el.stylist,
-    el.date,
-    el.name,
-    el.phone,
-    el.email
-  ].forEach((field) => {
-    if (field) field.classList.remove("is-invalid");
-  });
+function getToday() {
+
+    const today = new Date();
+
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+
 }
 
-// VALIDATION
-function validate() {
-  const service = serviceById(state.serviceId);
 
-  if (!service) {
-    return {
-      ok: false,
-      msg: "Please choose a service.",
-      field: el.service
-    };
-  }
+function timeToMinutes(time) {
 
-  if (!state.date) {
-    return {
-      ok: false,
-      msg: "Please choose a date.",
-      field: el.date
-    };
-  }
+    const [hours, minutes] = time.split(":").map(Number);
 
-  const day = parseYmd(state.date);
-  const today = new Date();
+    return hours * 60 + minutes;
 
-  today.setHours(0, 0, 0, 0);
-
-  if (day < today) {
-    return {
-      ok: false,
-      msg: "That date has passed. Please pick another day.",
-      field: el.date
-    };
-  }
-
-  if (day.getDay() === CLOSED_WEEKDAY) {
-    return {
-      ok: false,
-      msg: "We are closed on Mondays. Please pick another day.",
-      field: el.date
-    };
-  }
-
-  if (!state.slot) {
-    el.slotsHint.classList.add("is-error");
-    el.slotsHint.textContent = "Please choose a time.";
-
-    return {
-      ok: false,
-      msg: "Please choose a time for your appointment."
-    };
-  }
-
-  if (!el.name.value.trim() || el.name.value.trim().length < 2) {
-    return {
-      ok: false,
-      msg: "Please enter your full name.",
-      field: el.name
-    };
-  }
-
-  const digits = el.phone.value.replace(/[^\d]/g, "");
-
-  if (digits.length < 7) {
-    return {
-      ok: false,
-      msg: "Please enter a valid phone number.",
-      field: el.phone
-    };
-  }
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(el.email.value.trim())) {
-    return {
-      ok: false,
-      msg: "Please enter a valid email address.",
-      field: el.email
-    };
-  }
-
-  return {
-    ok: true,
-    service
-  };
 }
 
-// BOOKING REFERENCE
-function makeReference() {
-  const letters = "AURELIA";
-  let ref = "AU-";
 
-  for (let i = 0; i < 4; i++) {
-    ref += Math.floor(Math.random() * 10);
-  }
+// 06. LOCAL STORAGE
 
-  return ref + letters[Math.floor(Math.random() * letters.length)];
-}
-
-// SEND EMAIL
-async function sendBookingEmail(booking) {
-  if (typeof emailjs === "undefined") {
-    throw new Error("EmailJS SDK is not loaded. Check index.html.");
-  }
-
-  const templateParams = {
-    ref: booking.ref,
-    name: booking.name,
-    phone: booking.phone,
-    email: booking.email,
-    serviceName: booking.serviceName,
-    price: money(booking.price),
-    stylistName: booking.stylistName,
-    date: booking.date,
-    slot: booking.slot,
-    notes: booking.notes || "No additional notes"
-  };
-
-  const response = await emailjs.send(
-    EMAIL_SERVICE_ID,
-    EMAIL_TEMPLATE_ID,
-    templateParams
-  );
-
-  console.log("Email sent successfully:", response.status);
-
-  return response;
-}
-
-// CONFIRMATION
-function showConfirmation(booking, emailSent) {
-  $("#confRef").textContent = booking.ref;
-  $("#confName").textContent = booking.name;
-
-  $("#confWhen").textContent =
-    `${formatDate(booking.date)} at ${booking.slot}`;
-
-  $("#confService").textContent =
-    `${booking.serviceName} · ${money(booking.price)}`;
-
-  $("#confText").textContent = emailSent
-    ? `Thank you, ${booking.name.split(" ")[0]}. Your booking has been saved and an email notification has been sent.`
-    : `Thank you, ${booking.name.split(" ")[0]}. Your booking has been saved, but the email notification could not be sent. Please contact the salon to confirm.`;
-
-  el.summary.hidden = true;
-  el.confirmation.hidden = false;
-
-  el.form.reset();
-
-  state = {
-    serviceId: "",
-    stylistId: "any",
-    date: "",
-    slot: null
-  };
-
-  el.date.min = ymd(new Date());
-
-  renderSlots();
-  updateSummary();
-  renderMyBookings();
-
-  if (el.nextSlot) {
-    el.nextSlot.textContent = findNextSlot();
-  }
-
-  el.confirmation.scrollIntoView({
-    behavior: "smooth",
-    block: "center"
-  });
-}
-
-// SUBMIT BOOKING
-if (el.form) {
-  el.form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    clearError();
-
-    const check = validate();
-
-    if (!check.ok) {
-      showError(check.msg, check.field);
-      return;
-    }
-
-    const service = check.service;
-
-    const booking = {
-      ref: makeReference(),
-      service: service.id,
-      serviceName: service.name,
-      price: service.price,
-      mins: service.mins,
-      stylist: state.stylistId,
-      stylistName: stylistName(state.stylistId),
-      date: state.date,
-      slot: state.slot,
-      name: el.name.value.trim(),
-      phone: el.phone.value.trim(),
-      email: el.email.value.trim(),
-      notes: el.notes.value.trim(),
-      createdAt: new Date().toISOString()
-    };
-
-    // SAVE BOOKING
-    const all = loadBookings();
-
-    all.push(booking);
-
-    saveBookings(all);
-
-    // SEND EMAIL
-    let emailSent = false;
+function loadBookings() {
 
     try {
-      await sendBookingEmail(booking);
-      emailSent = true;
+
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+        return Array.isArray(saved) ? saved : [];
+
     } catch (error) {
-      console.error("Booking email failed:", error);
-      console.error("EmailJS error details:", error.text || error.message || error);
+
+        console.error("Could not load bookings:", error);
+
+        return [];
+
     }
 
-    // SHOW RESULT
-    showConfirmation(booking, emailSent);
-  });
 }
 
-// ANOTHER BOOKING
-const anotherBtn = $("#anotherBtn");
 
-if (anotherBtn) {
-  anotherBtn.addEventListener("click", () => {
-    el.confirmation.hidden = true;
-    el.summary.hidden = false;
+function saveBookings(bookings) {
 
-    updateSummary();
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(bookings)
+    );
 
-    $("#service").focus({ preventScroll: true });
+}
 
-    el.form.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
+
+let bookings = loadBookings();
+
+
+// 07. RENDER SERVICES
+
+function renderServices() {
+
+    serviceGrid.innerHTML = services.map(service => `
+
+        <article class="service-card">
+
+            <h3>${escapeHTML(service.name)}</h3>
+
+            <p>${escapeHTML(service.description)}</p>
+
+            <div class="service-meta">
+
+                <strong>${money(service.price)}</strong>
+
+                <span>${service.duration} min</span>
+
+            </div>
+
+            <button
+                type="button"
+                class="btn btn-ghost"
+                data-select-service="${service.id}"
+            >
+                Choose service
+            </button>
+
+        </article>
+
+    `).join("");
+
+
+    serviceSelect.innerHTML = `
+        <option value="">Choose a service…</option>
+
+        ${services.map(service => `
+
+            <option value="${service.id}">
+                ${escapeHTML(service.name)} — ${money(service.price)}
+            </option>
+
+        `).join("")}
+    `;
+
+}
+
+
+// 08. RENDER STYLISTS
+
+function renderStylists() {
+
+    stylistGrid.innerHTML = stylists.map(stylist => `
+
+        <article class="stylist-card">
+
+            <h3>${escapeHTML(stylist.name)}</h3>
+
+            <p>${escapeHTML(stylist.role)}</p>
+
+            <button
+                type="button"
+                class="btn btn-ghost"
+                data-select-stylist="${stylist.id}"
+            >
+                Choose stylist
+            </button>
+
+        </article>
+
+    `).join("");
+
+
+    stylistSelect.innerHTML = `
+
+        <option value="any">
+            No preference — first free chair
+        </option>
+
+        ${stylists.map(stylist => `
+
+            <option value="${stylist.id}">
+                ${escapeHTML(stylist.name)}
+            </option>
+
+        `).join("")}
+
+    `;
+
+}
+
+
+// 09. BOOKING SUMMARY
+
+function updateSummary() {
+
+    const service = getService(serviceSelect.value);
+
+    const stylist = getStylist(stylistSelect.value);
+
+    const date = dateInput.value;
+
+    const selectedSlot = document.querySelector(".slot.is-selected");
+
+    $("#sumService").textContent =
+        service ? service.name : "—";
+
+    $("#sumStylist").textContent =
+        stylist ? stylist.name : "First available";
+
+    $("#sumWhen").textContent =
+        date && selectedSlot
+            ? formatDate(date) + " · " + selectedSlot.dataset.time
+            : "—";
+
+    $("#sumLength").textContent =
+        service ? service.duration + " minutes" : "—";
+
+    $("#sumPrice").textContent =
+        service ? money(service.price) : "—";
+
+}
+
+
+// 10. OPENING HOURS
+
+function getOpeningHours(dateString) {
+
+    const date = new Date(dateString + "T00:00:00");
+
+    const weekday = date.getDay();
+
+    if (weekday === 0) {
+
+        return null;
+
+    }
+
+    if (weekday === 6) {
+
+        return {
+            open: SATURDAY_OPEN,
+            close: SATURDAY_CLOSE
+        };
+
+    }
+
+    return {
+        open: OPEN_HOUR,
+        close: CLOSE_HOUR
+    };
+
+}
+
+
+// 11. CHECK BOOKING CONFLICTS
+
+function hasConflict(date, time, duration, stylistId) {
+
+    const newStart = timeToMinutes(time);
+    const newEnd = newStart + duration;
+
+    return bookings.some(booking => {
+
+        if (booking.date !== date) return false;
+
+        if (booking.status === "Cancelled") return false;
+
+        const oldStart = timeToMinutes(booking.time);
+
+        const oldEnd = oldStart + Number(booking.duration || 60);
+
+        const overlaps =
+            newStart < oldEnd &&
+            newEnd > oldStart;
+
+        if (!overlaps) return false;
+
+        // A booking without a specific stylist blocks all chairs.
+        if (stylistId === "any" || booking.stylistId === "any") {
+            return true;
+        }
+
+        return booking.stylistId === stylistId;
+
     });
-  });
+
 }
 
-// MY BOOKINGS
-function renderMyBookings() {
-  if (!el.myBookings || !el.myBookingsList) return;
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+// 12. AVAILABLE TIME SLOTS
 
-  const all = loadBookings()
-    .filter((booking) => parseYmd(booking.date) >= today)
-    .sort((a, b) =>
-      (a.date + a.slot).localeCompare(b.date + b.slot)
-    );
+function getAvailableSlots(dateString) {
 
-  if (!all.length) {
-    el.myBookings.hidden = true;
-    return;
-  }
+    const hours = getOpeningHours(dateString);
 
-  el.myBookings.hidden = false;
+    if (!hours) return [];
 
-  el.myBookingsList.innerHTML = all.map((booking) => `
-    <li>
-      <strong>
-        ${formatDate(booking.date)} at ${booking.slot}
-      </strong>
+    const selectedService = getService(serviceSelect.value);
 
-      <span>
-        ${booking.serviceName} · ${booking.stylistName}
-      </span>
+    const duration = selectedService
+        ? selectedService.duration
+        : 60;
 
-      <span class="ref">${booking.ref}</span>
+    const selectedStylist = stylistSelect.value || "any";
 
-      <button
-        type="button"
-        class="link-btn"
-        data-cancel="${booking.ref}"
-      >
-        Cancel
-      </button>
-    </li>
-  `).join("");
-}
+    const slots = [];
 
-// CANCEL BOOKING
-if (el.myBookingsList) {
-  el.myBookingsList.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-cancel]");
+    const today = getToday();
 
-    if (!button) return;
+    const currentTime = new Date();
 
-    const ref = button.dataset.cancel;
+    for (
+        let hour = hours.open;
+        hour < hours.close;
+        hour++
+    ) {
 
-    const booking = loadBookings().find(
-      (item) => item.ref === ref
-    );
+        const time = `${String(hour).padStart(2, "0")}:00`;
 
-    if (!booking) return;
+        const endMinutes = timeToMinutes(time) + duration;
 
-    const confirmed = confirm(
-      `Cancel ${booking.serviceName} on ${formatDate(booking.date)} at ${booking.slot}?`
-    );
+        if (endMinutes > hours.close * 60) continue;
 
-    if (!confirmed) return;
+        if (dateString === today) {
 
-    saveBookings(
-      loadBookings().filter((item) => item.ref !== ref)
-    );
+            const slotDate = new Date();
 
-    renderMyBookings();
-    renderSlots();
+            slotDate.setHours(hour, 0, 0, 0);
 
-    if (el.nextSlot) {
-      el.nextSlot.textContent = findNextSlot();
+            if (slotDate <= currentTime) continue;
+
+        }
+
+        const unavailable = hasConflict(
+            dateString,
+            time,
+            duration,
+            selectedStylist
+        );
+
+        slots.push({
+            time,
+            unavailable
+        });
+
     }
-  });
+
+    return slots;
+
 }
 
-// SERVICE CHANGE
-if (el.service) {
-  el.service.addEventListener("change", () => {
-    state.serviceId = el.service.value;
 
-    clearError();
+// 13. RENDER TIME SLOTS
+
+function renderSlots() {
+
+    slotsContainer.innerHTML = "";
+
+    const date = dateInput.value;
+
+    if (!date) {
+
+        slotsHint.textContent = "Choose a date to see free times.";
+
+        updateSummary();
+
+        return;
+
+    }
+
+    if (date < getToday()) {
+
+        slotsHint.textContent = "Please choose a future date.";
+
+        updateSummary();
+
+        return;
+
+    }
+
+    const hours = getOpeningHours(date);
+
+    if (!hours) {
+
+        slotsHint.textContent = "We are closed on Sundays.";
+
+        updateSummary();
+
+        return;
+
+    }
+
+    const slots = getAvailableSlots(date);
+
+    if (!slots.length) {
+
+        slotsHint.textContent = "No available appointments for this date.";
+
+        updateSummary();
+
+        return;
+
+    }
+
+    slots.forEach(slot => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.className = "slot";
+
+        button.textContent = slot.time;
+
+        button.dataset.time = slot.time;
+
+        if (slot.unavailable) {
+
+            button.disabled = true;
+
+            button.classList.add("is-taken");
+
+            button.title = "This time is unavailable.";
+
+        }
+
+        slotsContainer.appendChild(button);
+
+    });
+
+
+    slotsHint.textContent =
+        "Select an available appointment time.";
+
     updateSummary();
-  });
+
 }
 
-// STYLIST CHANGE
-if (el.stylist) {
-  el.stylist.addEventListener("change", () => {
-    state.stylistId = el.stylist.value;
 
-    renderSlots();
-    updateSummary();
-  });
-}
+// 14. SELECT TIME SLOT
 
-// DATE CHANGE
-if (el.date) {
-  el.date.addEventListener("change", () => {
-    state.date = el.date.value;
-    state.slot = null;
+slotsContainer.addEventListener("click", event => {
 
-    clearError();
-    renderSlots();
-    updateSummary();
-  });
-}
-
-// SLOT SELECTION
-if (el.slots) {
-  el.slots.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-slot]");
+    const button = event.target.closest(".slot");
 
     if (!button || button.disabled) return;
 
-    state.slot = button.dataset.slot;
+    document.querySelectorAll(".slot").forEach(slot => {
 
-    clearError();
+        slot.classList.remove("is-selected");
 
-    el.slots.querySelectorAll(".slot").forEach((item) => {
-      item.classList.toggle("is-selected", item === button);
     });
 
-    el.slotsHint.classList.remove("is-error");
-
-    el.slotsHint.textContent =
-      `Selected ${state.slot}. Fill in your details below.`;
+    button.classList.add("is-selected");
 
     updateSummary();
-  });
-}
 
-// SERVICE CARD CLICK
-if (el.serviceGrid) {
-  el.serviceGrid.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-pick]");
+});
+
+
+// 15. SERVICE SELECTION
+
+serviceSelect.addEventListener("change", () => {
+
+    renderSlots();
+
+    updateSummary();
+
+});
+
+
+serviceGrid.addEventListener("click", event => {
+
+    const button = event.target.closest("[data-select-service]");
 
     if (!button) return;
 
-    state.serviceId = button.dataset.pick;
+    serviceSelect.value = button.dataset.selectService;
 
-    el.service.value = state.serviceId;
-
-    if (!el.confirmation.hidden) {
-      el.confirmation.hidden = true;
-      el.summary.hidden = false;
-    }
+    renderSlots();
 
     updateSummary();
 
     $("#booking").scrollIntoView({
-      behavior: "smooth",
-      block: "start"
+        behavior: "smooth"
     });
 
-    el.stylist.focus({ preventScroll: true });
-  });
+});
+
+
+// 16. STYLIST SELECTION
+
+stylistSelect.addEventListener("change", () => {
+
+    renderSlots();
+
+    updateSummary();
+
+});
+
+
+stylistGrid.addEventListener("click", event => {
+
+    const button = event.target.closest("[data-select-stylist]");
+
+    if (!button) return;
+
+    stylistSelect.value = button.dataset.selectStylist;
+
+    renderSlots();
+
+    updateSummary();
+
+    $("#booking").scrollIntoView({
+        behavior: "smooth"
+    });
+
+});
+
+
+// 17. DATE SELECTION
+
+dateInput.min = getToday();
+
+dateInput.addEventListener("change", () => {
+
+    renderSlots();
+
+    updateSummary();
+
+});
+
+
+// 18. BOOKING REFERENCE
+
+function makeReference() {
+
+    const random = Math.floor(1000 + Math.random() * 9000);
+
+    return "HS-" + random;
+
 }
 
-// NAVIGATION SCROLL
+
+// 19. SEND EMAIL
+
+async function sendBookingEmail(booking) {
+
+    if (!window.emailjs) {
+
+        throw new Error("EmailJS SDK is not loaded.");
+
+    }
+
+    const templateParams = {
+
+        ref: booking.reference,
+
+        name: booking.name,
+
+        phone: booking.phone,
+
+        email: booking.email,
+
+        serviceName: booking.serviceName,
+
+        price: money(booking.price),
+
+        stylistName: booking.stylistName,
+
+        date: formatDate(booking.date),
+
+        slot: booking.time,
+
+        notes: booking.notes || "No additional notes"
+
+    };
+
+
+    return emailjs.send(
+        EMAIL_SERVICE_ID,
+        EMAIL_TEMPLATE_ID,
+        templateParams
+    );
+
+}
+
+
+// 20. FORM VALIDATION
+
+function validateBooking() {
+
+    const service = getService(serviceSelect.value);
+
+    const date = dateInput.value;
+
+    const selectedSlot = document.querySelector(".slot.is-selected");
+
+    const name = $("#name").value.trim();
+
+    const phone = $("#phone").value.trim();
+
+    const email = $("#email").value.trim();
+
+
+    if (!service) {
+
+        return "Please select a service.";
+
+    }
+
+    if (!date) {
+
+        return "Please select an appointment date.";
+
+    }
+
+    if (date < getToday()) {
+
+        return "Please select a valid future date.";
+
+    }
+
+    if (!getOpeningHours(date)) {
+
+        return "The salon is closed on Sundays.";
+
+    }
+
+    if (!selectedSlot) {
+
+        return "Please select an available time.";
+
+    }
+
+    if (!name) {
+
+        return "Please enter your full name.";
+
+    }
+
+    if (!phone) {
+
+        return "Please enter your phone number.";
+
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+
+        return "Please enter a valid email address.";
+
+    }
+
+    if (!window.emailjs) {
+
+        return "Email service is not ready. Please refresh the page.";
+
+    }
+
+    return null;
+
+}
+
+
+// 21. SHOW CONFIRMATION
+
+function showConfirmation(booking, emailSent) {
+
+    summary.hidden = true;
+
+    confirmation.hidden = false;
+
+    $("#confRef").textContent = booking.reference;
+
+    $("#confName").textContent = booking.name;
+
+    $("#confWhen").textContent =
+        formatDate(booking.date) + " · " + booking.time;
+
+    $("#confService").textContent = booking.serviceName;
+
+
+    $("#confText").textContent = emailSent
+        ? "Your appointment has been booked successfully. A confirmation email has been sent."
+        : "Your appointment has been saved, but the confirmation email could not be sent. Please contact the salon to confirm.";
+
+    myBookings.hidden = false;
+
+    renderMyBookings();
+
+    confirmation.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+
+}
+
+
+// 22. SUBMIT BOOKING
+
+bookingForm.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    formError.hidden = true;
+
+    const error = validateBooking();
+
+    if (error) {
+
+        formError.textContent = error;
+
+        formError.hidden = false;
+
+        return;
+
+    }
+
+
+    const service = getService(serviceSelect.value);
+
+    const stylist = getStylist(stylistSelect.value);
+
+    const selectedSlot = document.querySelector(".slot.is-selected");
+
+    const booking = {
+
+        id: Date.now(),
+
+        reference: makeReference(),
+
+        name: $("#name").value.trim(),
+
+        phone: $("#phone").value.trim(),
+
+        email: $("#email").value.trim(),
+
+        serviceId: service.id,
+
+        serviceName: service.name,
+
+        price: service.price,
+
+        duration: service.duration,
+
+        stylistId: stylist ? stylist.id : "any",
+
+        stylistName: stylist
+            ? stylist.name
+            : "First available chair",
+
+        date: dateInput.value,
+
+        time: selectedSlot.dataset.time,
+
+        notes: $("#notes").value.trim(),
+
+        status: "Confirmed",
+
+        createdAt: new Date().toISOString()
+
+    };
+
+
+    // Check availability again before saving.
+
+    if (hasConflict(
+        booking.date,
+        booking.time,
+        booking.duration,
+        booking.stylistId
+    )) {
+
+        formError.textContent =
+            "Sorry, this appointment time is no longer available. Please choose another time.";
+
+        formError.hidden = false;
+
+        renderSlots();
+
+        return;
+
+    }
+
+
+    const submitButton = bookingForm.querySelector(
+        'button[type="submit"]'
+    );
+
+    submitButton.disabled = true;
+
+    submitButton.textContent = "Processing...";
+
+
+    // Save booking locally first.
+
+    bookings.push(booking);
+
+    saveBookings(bookings);
+
+
+    // Send notification email.
+
+    let emailSent = false;
+
+    try {
+
+        await sendBookingEmail(booking);
+
+        emailSent = true;
+
+        console.log("Booking email sent successfully.");
+
+    } catch (error) {
+
+        console.error("Email sending failed:", error);
+
+    }
+
+
+    submitButton.disabled = false;
+
+    submitButton.textContent = "Confirm booking";
+
+
+    showConfirmation(booking, emailSent);
+
+    renderSlots();
+
+});
+
+
+// 23. DISPLAY MY BOOKINGS
+
+function renderMyBookings() {
+
+    const activeBookings = bookings
+        .filter(booking => booking.status !== "Cancelled")
+        .sort((a, b) => {
+
+            return (
+                (a.date + a.time).localeCompare(
+                    b.date + b.time
+                )
+            );
+
+        });
+
+
+    if (!activeBookings.length) {
+
+        myBookings.hidden = true;
+
+        myBookingsList.innerHTML = "";
+
+        return;
+
+    }
+
+    myBookings.hidden = false;
+
+    myBookingsList.innerHTML = activeBookings.map(booking => `
+
+        <li>
+
+            <div>
+
+                <strong>${escapeHTML(booking.serviceName)}</strong>
+
+                <p>
+                    ${escapeHTML(booking.reference)}
+                    · ${escapeHTML(formatDate(booking.date))}
+                    · ${escapeHTML(booking.time)}
+                </p>
+
+                <small>${escapeHTML(booking.status)}</small>
+
+            </div>
+
+            <button
+                type="button"
+                class="btn btn-ghost"
+                data-cancel-booking="${booking.id}"
+            >
+                Cancel
+            </button>
+
+        </li>
+
+    `).join("");
+
+}
+
+
+// 24. CANCEL BOOKING
+
+myBookingsList.addEventListener("click", event => {
+
+    const button = event.target.closest("[data-cancel-booking]");
+
+    if (!button) return;
+
+    const bookingId = Number(button.dataset.cancelBooking);
+
+    const confirmed = window.confirm(
+        "Are you sure you want to cancel this booking?"
+    );
+
+    if (!confirmed) return;
+
+    bookings = bookings.map(booking => {
+
+        if (booking.id === bookingId) {
+
+            return {
+                ...booking,
+                status: "Cancelled"
+            };
+
+        }
+
+        return booking;
+
+    });
+
+
+    saveBookings(bookings);
+
+    renderMyBookings();
+
+    renderSlots();
+
+});
+
+
+// 25. BOOK ANOTHER APPOINTMENT
+
+$("#anotherBtn").addEventListener("click", () => {
+
+    confirmation.hidden = true;
+
+    summary.hidden = false;
+
+    bookingForm.reset();
+
+    dateInput.min = getToday();
+
+    slotsContainer.innerHTML = "";
+
+    slotsHint.textContent = "Choose a date to see free times.";
+
+    formError.hidden = true;
+
+    updateSummary();
+
+    $("#booking").scrollIntoView({
+        behavior: "smooth"
+    });
+
+});
+
+
+// 26. NEXT AVAILABLE SLOT
+
+function updateNextSlot() {
+
+    const element = $("[data-next-slot]");
+
+    if (!element) return;
+
+    const today = getToday();
+
+    const selectedService = services[0];
+
+    for (let day = 0; day < 30; day++) {
+
+        const date = new Date();
+
+        date.setDate(date.getDate() + day);
+
+        const year = date.getFullYear();
+
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+
+        const dayNumber = String(date.getDate()).padStart(2, "0");
+
+        const dateString = `${year}-${month}-${dayNumber}`;
+
+        if (dateString < today) continue;
+
+        const hours = getOpeningHours(dateString);
+
+        if (!hours) continue;
+
+        for (
+            let hour = hours.open;
+            hour < hours.close;
+            hour++
+        ) {
+
+            const time = `${String(hour).padStart(2, "0")}:00`;
+
+            const end = timeToMinutes(time) + selectedService.duration;
+
+            if (end > hours.close * 60) continue;
+
+            if (hasConflict(
+                dateString,
+                time,
+                selectedService.duration,
+                "any"
+            )) continue;
+
+            if (dateString === today) {
+
+                const slotDate = new Date();
+
+                slotDate.setHours(hour, 0, 0, 0);
+
+                if (slotDate <= new Date()) continue;
+
+            }
+
+            const label = dateString === today
+                ? "Today"
+                : formatDate(dateString);
+
+            element.textContent = `${label}, ${time}`;
+
+            return;
+
+        }
+
+    }
+
+    element.textContent = "Check availability";
+
+}
+
+
+// 27. FOOTER YEAR
+
+$("#year").textContent = new Date().getFullYear();
+
+
+// 28. NAVIGATION EFFECT
+
+const nav = $("#nav");
+
 window.addEventListener("scroll", () => {
-  const nav = $("#nav");
 
-  if (nav) {
-    nav.classList.toggle("is-scrolled", window.scrollY > 8);
-  }
-}, { passive: true });
+    if (!nav) return;
 
-// INITIALIZE
-function initializeBookingSystem() {
-  renderServices();
-  renderStylists();
-  renderSlots();
-  updateSummary();
-  renderMyBookings();
+    nav.classList.toggle(
+        "is-scrolled",
+        window.scrollY > 30
+    );
 
-  if (el.date) {
-    el.date.min = ymd(new Date());
-  }
+});
 
-  if (el.nextSlot) {
-    el.nextSlot.textContent = findNextSlot();
-  }
 
-  const year = $("#year");
+// 29. INITIALIZE WEBSITE
 
-  if (year) {
-    year.textContent = new Date().getFullYear();
-  }
+function init() {
 
-  console.log("--------------------------------");
-  console.log("AURELIA SALON BOOKING SYSTEM");
-  console.log("Booking System Successfully Loaded");
-  console.log("EmailJS:", typeof emailjs !== "undefined" ? "Loaded" : "Not Loaded");
-  console.log("--------------------------------");
+    console.log("--------------------------------");
+
+    console.log("HAIR SOFT-TOUCH BOOKING SYSTEM");
+
+    console.log("Website Successfully Loaded!");
+
+    console.log("--------------------------------");
+
+
+    renderServices();
+
+    renderStylists();
+
+    renderMyBookings();
+
+    updateSummary();
+
+    updateNextSlot();
+
 }
 
-initializeBookingSystem();
-```
+
+init();
