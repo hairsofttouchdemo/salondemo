@@ -1,12 +1,12 @@
 /* Aurelia Salon — booking logic (no backend; bookings stay in this browser) */
 
 const SERVICES = [
-  { id: "cut", name: "Cut & finish", price: 55, mins: 60, blurb: "A full consultation, wash, precision cut and a finish styled for your hair.", meta: "60 min · with any stylist" },
-  { id: "colour", name: "Full colour", price: 120, mins: 150, blurb: "Ammonia-free colour from root to tip, gloss and blow-dry included.", meta: "2.5 hrs · senior stylist" },
-  { id: "balayage", name: "Balayage", price: 165, mins: 180, blurb: "Hand-painted lightening for a soft, sun-grown blend. Toner included.", meta: "3 hrs · colour specialist" },
-  { id: "gloss", name: "Gloss & shine", price: 45, mins: 45, blurb: "A quick tone refresh and shine treatment between colour visits.", meta: "45 min · with any stylist" },
-  { id: "treatment", name: "Repair treatment", price: 38, mins: 30, blurb: "A deep mask and scalp massage for dry or stressed hair.", meta: "30 min · with any stylist" },
-  { id: "blowdry", name: "Blow-dry & style", price: 32, mins: 45, blurb: "Wash, blow-dry and a finish for an event or a good week.", meta: "45 min · with any stylist" },
+  { id: "cut", name: "Cut & finish", price: 800, mins: 60, blurb: "A full consultation, wash, precision cut and a finish styled for your hair.", meta: "60 min · with any stylist" },
+  { id: "colour", name: "Full colour", price: 5000, mins: 150, blurb: "Ammonia-free colour from root to tip, gloss and blow-dry included.", meta: "2.5 hrs · senior stylist" },
+  { id: "balayage", name: "Balayage", price: 1900, mins: 180, blurb: "Hand-painted lightening for a soft, sun-grown blend. Toner included.", meta: "3 hrs · colour specialist" },
+  { id: "gloss", name: "Gloss & shine", price: 10000, mins: 45, blurb: "A quick tone refresh and shine treatment between colour visits.", meta: "45 min · with any stylist" },
+  { id: "treatment", name: "Repair treatment", price: 12000, mins: 30, blurb: "A deep mask and scalp massage for dry or stressed hair.", meta: "30 min · with any stylist" },
+  { id: "blowdry", name: "Blow-dry & style", price: 7000, mins: 45, blurb: "Wash, blow-dry and a finish for an event or a good week.", meta: "45 min · with any stylist" },
 ];
 
 const STYLISTS = [
@@ -18,7 +18,7 @@ const STYLISTS = [
 
 const OPEN_HOUR = 9;      // first slot
 const CLOSE_HOUR = 18;    // last slot starts at 17:00
-const CLOSED_WEEKDAY = 1; // Monday
+const CLOSED_WEEKDAY = 1; // sunday
 const STORAGE_KEY = "aurelia.bookings.v1";
 
 const $ = (sel) => document.querySelector(sel);
