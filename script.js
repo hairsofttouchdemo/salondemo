@@ -293,7 +293,7 @@ function makeReference() {
   return ref + letters[Math.floor(Math.random() * letters.length)];
 }
 
-el.form.addEventListener("submit", (e) => {
+el.form.addEventListener("submit", async (e) => {
   e.preventDefault();
   clearError();
 
@@ -324,6 +324,30 @@ el.form.addEventListener("submit", (e) => {
   const all = loadBookings();
   all.push(booking);
   saveBookings(all);
+    // SEND BOOKING EMAIL
+  try {
+    await emailjs.send(
+      "service_ajih5pf",
+      "template_gnwnpv9",
+      {
+        ref: booking.ref,
+        name: booking.name,
+        phone: booking.phone,
+        email: booking.email,
+        serviceName: booking.serviceName,
+        price: money(booking.price),
+        stylistName: booking.stylistName,
+        date: booking.date,
+        slot: booking.slot,
+        notes: booking.notes
+      }
+    );
+
+    console.log("Booking email sent successfully!");
+
+  } catch (error) {
+    console.error("Booking email failed:", error);
+  }
 
   // confirmation
   $("#confRef").textContent = booking.ref;
